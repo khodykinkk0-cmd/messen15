@@ -119,7 +119,7 @@ button.full { width: 100%; margin-top: 10px; }
 #invite-modal, #confirm-modal, #sound-settings-modal, #profile-modal, #call-modal,
 #myid-modal, #import-modal, #export-modal, #account-modal, #logout-modal,
 #settings-modal, #blacklist-modal, #user-action-modal, #dm-list-modal,
-#browser-modal, #join-modal, #invite-p2p-modal, #file-modal, #cloud-modal {
+#browser-modal, #join-modal, #invite-p2p-modal, #file-modal {
     display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
     background: rgba(0,0,0,0.85); z-index: 200; align-items: center;
     justify-content: center; padding: 20px; overflow-y: auto; }
@@ -129,15 +129,14 @@ button.full { width: 100%; margin-top: 10px; }
 #account-modal, #logout-modal { z-index: 600; }
 #settings-modal { z-index: 650; }
 #blacklist-modal, #user-action-modal, #dm-list-modal, #browser-modal,
-#join-modal, #invite-p2p-modal, #file-modal, #cloud-modal { z-index: 700; }
+#join-modal, #invite-p2p-modal, #file-modal { z-index: 700; }
 #invite-modal.visible, #confirm-modal.visible, #sound-settings-modal.visible,
 #profile-modal.visible, #call-modal.visible,
 #myid-modal.visible, #import-modal.visible, #export-modal.visible,
 #account-modal.visible, #logout-modal.visible,
 #settings-modal.visible, #blacklist-modal.visible,
 #user-action-modal.visible, #dm-list-modal.visible, #browser-modal.visible,
-#join-modal.visible, #invite-p2p-modal.visible, #file-modal.visible, #cloud-modal.visible {
-    display: flex; }
+#join-modal.visible, #invite-p2p-modal.visible, #file-modal.visible { display: flex; }
 .invite-card { background: #0f1722; border: 1px solid #2a3a4a; border-radius: 16px;
     padding: 20px; max-width: 480px; width: 100%; max-height: 90vh; overflow-y: auto; }
 .invite-card h3 { color: #ffaa44; font-size: 16px; margin-bottom: 12px; text-align: center; }
@@ -169,8 +168,6 @@ button.full { width: 100%; margin-top: 10px; }
 .install-panel.active { display: block; }
 .install-panel ol { padding-left: 20px; margin: 10px 0; }
 .install-panel li { margin-bottom: 8px; }
-.install-panel code { background: #1a2a3a; padding: 2px 8px; border-radius: 6px;
-    color: #ffdd88; font-size: 13px; word-break: break-all; }
 .install-card .close-btn { width: 100%; margin-top: 16px; background: #2a3a4a;
     color: #c0e0ff; border: none; border-radius: 10px; padding: 14px;
     font-family: inherit; font-weight: bold; font-size: 15px; cursor: pointer; min-height: 48px; }
@@ -223,9 +220,6 @@ button.full { width: 100%; margin-top: 10px; }
 .device-note { background: #1a2a3a; border-left: 3px solid #88aacc;
     padding: 8px 10px; border-radius: 6px; margin-bottom: 10px;
     font-size: 11px; color: #c0e0ff; line-height: 1.5; }
-details summary { color: #88ddff; cursor: pointer; }
-details ol { font-size: 12px; color: #c0e0ff; line-height: 1.7; margin-top: 8px; padding-left: 18px; }
-details code { background: #1a2a3a; padding: 2px 6px; border-radius: 4px; }
 </style>
 </head>
 <body>
@@ -260,12 +254,12 @@ details code { background: #1a2a3a; padding: 2px 6px; border-radius: 4px; }
             <div class="step">
                 <h2>Создать</h2>
                 <button type="button" class="big" onclick="showCreateRoom()" style="margin-top:8px;">🆕 P2P-комната (хост)</button>
-                <button type="button" class="big" onclick="showCloudCreate()" style="margin-top:8px;">☁️ Облачная комната</button>
+                <button type="button" class="big" onclick="showFileRoom()" style="margin-top:8px;">📁 Файловое хранилище</button>
             </div>
             <div class="step">
                 <h2>Присоединиться</h2>
                 <button type="button" class="big secondary" onclick="showJoinRoom()" style="margin-top:8px;">🔗 P2P по инвайту</button>
-                <button type="button" class="big secondary" onclick="showCloudJoin()" style="margin-top:8px;">☁️ Облачная по инвайту</button>
+                <button type="button" class="big secondary" onclick="openFileFromMenu()" style="margin-top:8px;">🔐 Открыть файл хранилища</button>
             </div>
             <div class="step">
                 <h2>Ещё</h2>
@@ -280,7 +274,7 @@ details code { background: #1a2a3a; padding: 2px 6px; border-radius: 4px; }
             <div id="chat-header">
                 <span>Комната: <span class="room-code" id="header-code">---</span></span>
                 <div class="header-right">
-                    <button type="button" class="sound-btn" id="file-btn" onclick="openFileModal()" title="Файл комнаты">📁</button>
+                    <button type="button" class="sound-btn" id="file-btn" onclick="openFileModal()" title="Файл хранилища">📁</button>
                     <button type="button" class="sound-btn" onclick="openBrowser()" title="Открыть ссылку">🌐</button>
                     <button type="button" class="call-btn" id="call-btn" onclick="startCall()" title="Позвонить">📞</button>
                     <button type="button" class="sound-btn" id="sound-btn" onclick="toggleSound()">🔊</button>
@@ -303,9 +297,10 @@ details code { background: #1a2a3a; padding: 2px 6px; border-radius: 4px; }
 <!-- FILE MODAL -->
 <div id="file-modal">
     <div class="invite-card">
-        <h3>📁 Файл комнаты</h3>
+        <h3>🔐 Файл хранилища</h3>
         <p class="note">
-            Переписка хранится в JSON-файле. Передавайте через любой канал — Telegram, email, облако.
+            Все сообщения хранятся в одном JSON-файле, зашифрованном паролем.
+            В одном файле может быть <b>несколько независимых переписок</b> — каждая за своим паролем.
         </p>
         <div style="background:#1a2a3a;padding:12px;border-radius:8px;margin:12px 0;">
             <div style="font-size:12px;color:#889;">Комната:</div>
@@ -318,55 +313,13 @@ details code { background: #1a2a3a; padding: 2px 6px; border-radius: 4px; }
             </div>
         </div>
         <button type="button" class="big" onclick="downloadRoomFile()">💾 Сохранить файл</button>
-        <button type="button" class="big secondary" onclick="openRoomFilePicker()" style="margin-top:8px;">📥 Открыть файл (объединить)</button>
+        <button type="button" class="big secondary" onclick="openRoomFilePicker()" style="margin-top:8px;">📥 Открыть файл</button>
         <button type="button" class="secondary full" onclick="shareRoomFile()" style="margin-top:8px;">📤 Поделиться</button>
+        <button type="button" class="secondary full" onclick="addNewVault()" style="margin-top:8px;">➕ Добавить новое хранилище</button>
+        <p class="note" style="font-size:11px;margin-top:10px;">
+            🔐 Пароль нельзя восстановить. Слабый пароль можно подобрать. Используйте 8+ символов или фразу.
+        </p>
         <button type="button" class="close-btn" onclick="closeModal('file-modal')">Закрыть</button>
-    </div>
-</div>
-
-<!-- CLOUD MODAL -->
-<div id="cloud-modal">
-    <div class="invite-card">
-        <h3>☁️ Облачная комната</h3>
-
-        <div id="cloud-create-tab">
-            <p class="note">
-                Комната хранится в <b>зашифрованном</b> виде на GitHub Gist.
-                GitHub видит только шифротекст.
-            </p>
-            <label style="display:block;font-size:13px;color:#889;margin-top:12px;">GitHub Token (scope: gist):</label>
-            <input id="cloud-token" type="text" placeholder="ghp_..." style="font-size:13px;">
-            <label style="display:block;font-size:13px;color:#889;margin-top:12px;">Пароль комнаты:</label>
-            <input id="cloud-password" type="text" placeholder="минимум 6 символов" style="font-size:15px;">
-            <button type="button" class="full" onclick="doCloudCreate()" style="margin-top:14px;">Создать комнату</button>
-            <div id="cloud-create-status" class="note" style="text-align:center;"></div>
-            <details style="margin-top:14px;">
-                <summary>Как получить токен?</summary>
-                <ol>
-                    <li>github.com → Settings → Developer settings</li>
-                    <li>Personal access tokens → Tokens (classic)</li>
-                    <li>Generate new token (classic)</li>
-                    <li>Scope: только <b>gist</b></li>
-                    <li>Скопируйте <code>ghp_...</code></li>
-                </ol>
-            </details>
-            <button type="button" class="secondary full" onclick="closeModal('cloud-modal')" style="margin-top:8px;">Отмена</button>
-        </div>
-
-        <div id="cloud-join-tab" style="display:none;">
-            <p class="note">Вставьте инвайт-код от хоста:</p>
-            <textarea id="cloud-invite-input" placeholder="PULYA2:..." style="min-height:120px;"></textarea>
-            <button type="button" class="full" onclick="doCloudJoin()">Подключиться</button>
-            <div id="cloud-join-status" class="note" style="text-align:center;"></div>
-            <button type="button" class="secondary full" onclick="closeModal('cloud-modal')" style="margin-top:8px;">Отмена</button>
-        </div>
-
-        <div id="cloud-invite-tab" style="display:none;">
-            <p class="note" style="color:#44ff88;">✅ Комната создана! Отправьте этот код друзьям:</p>
-            <textarea id="cloud-invite-output" readonly style="min-height:140px;"></textarea>
-            <button type="button" class="secondary full" onclick="copyField('cloud-invite-output', this)">📋 Скопировать</button>
-            <button type="button" class="full" onclick="closeModal('cloud-modal'); enterCloudRoomUI()">Войти в комнату</button>
-        </div>
     </div>
 </div>
 
@@ -408,7 +361,7 @@ details code { background: #1a2a3a; padding: 2px 6px; border-radius: 4px; }
     <div class="invite-card">
         <h3>Комната</h3>
         <div class="code-big" id="modal-code">---</div>
-        <p class="note" style="text-align:center;">Используйте «+ Пригласить» для P2P или файл/облако.</p>
+        <p class="note" style="text-align:center;">Используйте «+ Пригласить» для P2P или 📁 файл.</p>
         <button type="button" class="secondary full" onclick="closeModal('invite-modal')">Закрыть</button>
     </div>
 </div>
@@ -724,8 +677,7 @@ var incognito = localStorage.getItem('chat-incognito') === 'on';
 var incognito2 = false;
 try { incognito2 = localStorage.getItem('chat-incognito2') === 'on'; } catch(e){}
 
-// P2P
-var role = null;
+var role = null;             // 'host' | 'guest' | 'file'
 var roomCode = null;
 var hostSlots = {};
 var hostPendingSlot = null;
@@ -734,24 +686,17 @@ var peers = {};
 var pendingMessages = [];
 var seenMsgIds = {};
 
-// Cloud
-var cloud = {
-    enabled: false, gistId: null, token: null, password: null,
-    code: null, etag: null, pollTimer: null, pushLock: false,
-    decrypted: {}, salt: null, cryptoKey: null
-};
-
-// File
 var lastExportCount = 0;
+var currentVaultFile = null;
+var activeVaultPassword = null;
+var activeVaultIndex = -1;
 
-// Calls
 var callPc = null, localStream = null, callPeerId = null, callActive = false, callIncoming = false;
 var ICE_CONFIG = { iceServers: [
     { urls: 'stun:stun.l.google.com:19302' },
     { urls: 'stun:stun.cloudflare.com:3478' }
 ]};
 
-// History
 var HISTORY_KEY = null;
 var HISTORY_LIMIT = 200;
 var historyCache = [];
@@ -815,7 +760,6 @@ function clearHistory() {
     lastRenderedDay = null;
 }
 
-// DM storage
 function dmKey(peerId) { return 'chat-dm-' + myId + '-' + peerId; }
 function loadDm(peerId) {
     try { var d = dataStore().getItem(dmKey(peerId)); return d ? JSON.parse(d) : []; }
@@ -856,7 +800,6 @@ function getDmThreads() {
     return res;
 }
 
-// Blacklist
 function getBlacklist() {
     try { var d = localStorage.getItem('chat-blacklist'); return d ? JSON.parse(d) : []; }
     catch(e){ return []; }
@@ -942,7 +885,7 @@ function renderMainMenu() {
         info.style.cssText = 'flex:1;min-width:0;';
         var name = document.createElement('div');
         name.style.cssText = 'font-family:monospace;font-weight:bold;color:#ffdd88;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
-        var icon = r.role === 'host' ? '👑 ' : r.role === 'cloud' ? '☁️ ' : r.role === 'file' ? '📁 ' : '';
+        var icon = r.role === 'host' ? '👑 ' : r.role === 'file' ? '📁 ' : '';
         name.textContent = icon + r.code;
         info.appendChild(name);
         if (r.lastMsg) {
@@ -974,35 +917,24 @@ function renderMainMenu() {
     });
 }
 function openRoomFromList(r) {
-    if (r.role === 'cloud') {
-        if (!cloud.enabled || cloud.code !== r.code) {
-            role = 'guest';
-            $('guest-invite-text').value = '';
-            $('join-step-1').style.display = 'block';
-            $('join-step-2').style.display = 'none';
-            $('guest-answer-text').value = '';
-            $('guest-status').textContent =
-                '📌 Комната ' + r.code + ' — облачная. Нужен инвайт от хоста. ' +
-                'Попросите его и используйте «☁️ Присоединиться по инвайту».';
-            $('guest-status').className = 'note';
-            $('join-modal').classList.add('visible');
-        }
+    if (r.role === 'file') {
+        // Для файлового хранилища — предложить открыть файл
+        openFileFromMenu();
         return;
     }
-    // P2P/файл — через invite
     role = 'guest';
     $('guest-invite-text').value = '';
     $('join-step-1').style.display = 'block';
     $('join-step-2').style.display = 'none';
     $('guest-answer-text').value = '';
     $('guest-status').textContent =
-        '📌 Комната ' + r.code + '. Нужен свежий invite от хоста (P2P) или файл/облачный инвайт.';
+        '📌 Комната ' + r.code + '. Нужен свежий invite от хоста или файл хранилища.';
     $('guest-status').className = 'note';
     $('join-modal').classList.add('visible');
 }
 
 // ============================================================
-//  CODEC
+//  CODEC (invite P2P)
 // ============================================================
 function encodeInvite(obj) {
     var json = JSON.stringify(obj);
@@ -1033,7 +965,48 @@ function waitForICE(pc, ms) {
 }
 
 // ============================================================
-//  FILE
+//  MULTI-VAULT CRYPTO
+// ============================================================
+function b64encode(bytes) {
+    var s = '';
+    for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return btoa(s);
+}
+function b64decode(str) {
+    return Uint8Array.from(atob(str), function(c){ return c.charCodeAt(0); });
+}
+async function deriveKey(password, saltB64) {
+    var salt = b64decode(saltB64);
+    var enc = new TextEncoder();
+    var base = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: salt, iterations: 150000, hash: 'SHA-256' },
+        base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
+    );
+}
+async function encryptSlot(password, plaintext) {
+    var saltBytes = crypto.getRandomValues(new Uint8Array(16));
+    var salt = b64encode(saltBytes);
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var key = await deriveKey(password, salt);
+    var enc = new TextEncoder().encode(plaintext);
+    var ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, enc);
+    return { salt: salt, iv: b64encode(iv), ct: b64encode(new Uint8Array(ct)) };
+}
+async function tryDecryptSlot(slot, password) {
+    try {
+        var key = await deriveKey(password, slot.salt);
+        var iv = b64decode(slot.iv);
+        var ct = b64decode(slot.ct);
+        var pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, ct);
+        return new TextDecoder().decode(pt);
+    } catch(e) {
+        return null;
+    }
+}
+
+// ============================================================
+//  MULTI-VAULT FILES
 // ============================================================
 function stableMid(msg) {
     if (msg.mid) return msg.mid;
@@ -1044,35 +1017,6 @@ function stableMid(msg) {
         h |= 0;
     }
     return 'm_' + Math.abs(h).toString(36) + '_' + (msg.t || 0);
-}
-
-function roomFileData() {
-    var seen = {};
-    var out = [];
-    for (var i = 0; i < historyCache.length; i++) {
-        var m = historyCache[i];
-        if (m.kind !== 'msg') continue;
-        var mid = stableMid(m);
-        if (seen[mid]) continue;
-        seen[mid] = true;
-        out.push({
-            mid: mid,
-            from: m.from || (m.isMe ? myId : 'unknown'),
-            fromName: m.name || '',
-            fromAvatar: m.avatar || '😀',
-            text: m.text,
-            ts: m.t
-        });
-    }
-    out.sort(function(a,b){ return a.ts - b.ts; });
-    return {
-        v: 1,
-        app: 'pulya',
-        code: roomCode,
-        exportedAt: Date.now(),
-        author: { id: myId, name: getDisplayName(), avatar: getDisplayAvatar() },
-        messages: out
-    };
 }
 
 function updateFileButton() {
@@ -1100,39 +1044,106 @@ function openFileModal() {
     updateFileModalStats();
     $('file-modal').classList.add('visible');
 }
-function downloadRoomFile() {
-    if (!roomCode) return showError('Нет комнаты');
-    var data = roomFileData();
-    if (!data.messages.length) return showError('Пока нет сообщений');
-    var json = JSON.stringify(data, null, 2);
-    var blob = new Blob([json], { type: 'application/json' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'pulya-' + roomCode + '.json';
-    a.click();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
-    lastExportCount = historyCache.length;
-    updateFileModalStats();
-    updateFileButton();
-    showError('✅ Файл сохранён');
+
+async function buildMultiVaultFile(password) {
+    var payload = {
+        author: { id: myId, name: getDisplayName(), avatar: getDisplayAvatar() },
+        messages: []
+    };
+    var seen = {};
+    for (var i = 0; i < historyCache.length; i++) {
+        var m = historyCache[i];
+        if (m.kind !== 'msg') continue;
+        var mid = stableMid(m);
+        if (seen[mid]) continue;
+        seen[mid] = true;
+        payload.messages.push({
+            mid: mid,
+            from: m.from || (m.isMe ? myId : 'unknown'),
+            fromName: m.name || '',
+            fromAvatar: m.avatar || '😀',
+            text: m.text,
+            ts: m.t,
+            isMe: !!m.isMe
+        });
+    }
+    payload.messages.sort(function(a,b){ return a.ts - b.ts; });
+
+    var fileObj = {
+        v: 2,
+        app: 'pulya-multivault',
+        code: roomCode,
+        exportedAt: Date.now(),
+        slots: []
+    };
+
+    if (currentVaultFile && currentVaultFile.slots) {
+        var matched = false;
+        for (var j = 0; j < currentVaultFile.slots.length; j++) {
+            var slot = currentVaultFile.slots[j];
+            var decrypted = await tryDecryptSlot(slot, password);
+            if (decrypted !== null) {
+                fileObj.slots.push(await encryptSlot(password, JSON.stringify(payload)));
+                matched = true;
+            } else {
+                fileObj.slots.push(slot);
+            }
+        }
+        if (!matched) {
+            fileObj.slots.push(await encryptSlot(password, JSON.stringify(payload)));
+        }
+    } else {
+        fileObj.slots.push(await encryptSlot(password, JSON.stringify(payload)));
+    }
+    return fileObj;
 }
-function shareRoomFile() {
+
+async function downloadRoomFile() {
     if (!roomCode) return showError('Нет комнаты');
-    var data = roomFileData();
-    if (!data.messages.length) return showError('Пока нет сообщений');
-    var json = JSON.stringify(data, null, 2);
-    var blob = new Blob([json], { type: 'application/json' });
-    var file = new File([blob], 'pulya-' + roomCode + '.json', { type: 'application/json' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        navigator.share({ files: [file], title: 'Пуля: ' + roomCode }).then(function() {
+    var pw = prompt('Пароль для файла (минимум 6 символов):');
+    if (!pw) return;
+    if (pw.length < 6) return showError('Пароль минимум 6 символов');
+    try {
+        var fileObj = await buildMultiVaultFile(pw);
+        var json = JSON.stringify(fileObj, null, 2);
+        var blob = new Blob([json], { type: 'application/json' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'pulya-' + roomCode + '.json';
+        a.click();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+        currentVaultFile = fileObj;
+        activeVaultPassword = pw;
+        lastExportCount = historyCache.length;
+        updateFileModalStats();
+        updateFileButton();
+        showError('✅ Сохранено. Слотов в файле: ' + fileObj.slots.length);
+    } catch(err) { showError('Ошибка: ' + err.message); }
+}
+
+async function shareRoomFile() {
+    if (!roomCode) return showError('Нет комнаты');
+    var pw = prompt('Пароль для файла (минимум 6 символов):');
+    if (!pw) return;
+    if (pw.length < 6) return showError('Пароль минимум 6 символов');
+    try {
+        var fileObj = await buildMultiVaultFile(pw);
+        var json = JSON.stringify(fileObj, null, 2);
+        var blob = new Blob([json], { type: 'application/json' });
+        var file = new File([blob], 'pulya-' + roomCode + '.json', { type: 'application/json' });
+        currentVaultFile = fileObj;
+        activeVaultPassword = pw;
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: 'Пуля: ' + roomCode });
             lastExportCount = historyCache.length;
             updateFileModalStats();
             updateFileButton();
-        }).catch(function(e){ if (e.name !== 'AbortError') showError(e.message); });
-    } else {
-        downloadRoomFile();
-    }
+        } else {
+            await downloadRoomFile();
+        }
+    } catch(err) { if (err.name !== 'AbortError') showError(err.message); }
 }
+
 function openRoomFilePicker() {
     var inp = document.createElement('input');
     inp.type = 'file';
@@ -1143,429 +1154,111 @@ function openRoomFilePicker() {
     };
     inp.click();
 }
+
 async function importRoomFile(file) {
     try {
         if (file.size > 5 * 1024 * 1024) throw new Error('Файл больше 5 МБ');
         var text = await file.text();
-        var data = JSON.parse(text);
-        if (data.app !== 'pulya') throw new Error('Это не файл Пули');
-        if (!Array.isArray(data.messages)) throw new Error('Нет массива messages');
-        var added = mergeRoomMessages(data);
+        var probe = JSON.parse(text);
+        if (probe.app === 'pulya' && probe.v === 1) {
+            throw new Error('Старый формат (без пароля). Пересохраните файл в новой версии.');
+        }
+        if (probe.app !== 'pulya-multivault') throw new Error('Это не файл Пули');
+        var pw = prompt('Пароль файла:');
+        if (!pw) return;
+        var result = await importMultiVault(text, pw);
         updateFileModalStats();
         updateFileButton();
         renderStoredHistory();
-        if (added > 0) showError('✅ Импортировано ' + added + ' сообщений');
-        else showError('Новых сообщений нет');
+        if (result.added > 0) showError('✅ Открыто (слотов: ' + result.totalSlots + ', новых: ' + result.added + ')');
+        else showError('✅ Открыто. Новых сообщений нет.');
     } catch (err) { showError('Ошибка: ' + err.message); }
 }
-function mergeRoomMessages(data) {
-    if (!roomCode) {
-        roomCode = data.code || genRoomCode();
-        addRoom(roomCode, 'file');
-        HISTORY_KEY = 'chat-history-' + roomCode;
-        historyCache = loadHistory();
-        $('header-code').textContent = roomCode;
-        $('setup').style.display = 'none';
-        document.querySelector('h1').style.display = 'none';
-        $('main').classList.add('visible');
-        setStatus('🟢 Комната ' + roomCode + ' (файл)', 'online');
-    } else if (data.code && data.code !== roomCode) {
-        if (!confirm('Файл от "' + data.code + '". Импортировать в "' + roomCode + '"?')) {
-            throw new Error('Импорт отменён');
+
+async function importMultiVault(fileText, password) {
+    var fileObj = JSON.parse(fileText);
+    if (!Array.isArray(fileObj.slots)) throw new Error('Повреждённый файл');
+    for (var i = 0; i < fileObj.slots.length; i++) {
+        var decrypted = await tryDecryptSlot(fileObj.slots[i], password);
+        if (decrypted !== null) {
+            var payload = JSON.parse(decrypted);
+            currentVaultFile = fileObj;
+            activeVaultPassword = password;
+            activeVaultIndex = i;
+
+            if (!roomCode) {
+                role = 'file';
+                roomCode = fileObj.code || genRoomCode();
+                addRoom(roomCode, 'file');
+                HISTORY_KEY = 'chat-history-' + roomCode;
+                historyCache = loadHistory();
+                $('header-code').textContent = roomCode;
+                $('setup').style.display = 'none';
+                document.querySelector('h1').style.display = 'none';
+                $('main').classList.add('visible');
+                $('invite-header-btn').style.display = 'none';
+                $('file-btn').style.display = '';
+                setStatus('🔐 Хранилище: ' + roomCode, 'online');
+            }
+
+            var added = 0;
+            var existing = {};
+            for (var k = 0; k < historyCache.length; k++) {
+                if (historyCache[k].kind === 'msg') existing[stableMid(historyCache[k])] = true;
+            }
+            for (var j = 0; j < payload.messages.length; j++) {
+                var msg = payload.messages[j];
+                if (existing[msg.mid]) continue;
+                existing[msg.mid] = true;
+                historyCache.push({
+                    kind: 'msg',
+                    mid: msg.mid,
+                    from: msg.from,
+                    name: msg.fromName || '?',
+                    text: msg.text,
+                    isMe: msg.from === myId || msg.isMe,
+                    t: msg.ts,
+                    avatar: msg.fromAvatar || '😀'
+                });
+                added++;
+            }
+            historyCache.sort(function(a,b){ return (a.t||0) - (b.t||0); });
+            saveHistory();
+            return { added: added, totalSlots: fileObj.slots.length, matchedSlot: i };
         }
     }
-    var existing = {};
-    for (var i = 0; i < historyCache.length; i++) {
-        var m = historyCache[i];
-        if (m.kind === 'msg') existing[stableMid(m)] = true;
-    }
-    var added = 0;
-    for (var j = 0; j < data.messages.length; j++) {
-        var msg = data.messages[j];
-        var mid = msg.mid || stableMid(msg);
-        if (existing[mid]) continue;
-        existing[mid] = true;
-        historyCache.push({
-            kind: 'msg', mid: mid,
-            from: msg.from,
-            name: msg.fromName || '?',
-            text: String(msg.text || ''),
-            isMe: msg.from === myId,
-            t: msg.ts || Date.now(),
-            avatar: msg.fromAvatar || '😀'
-        });
-        added++;
-    }
-    historyCache.sort(function(a,b){ return (a.t||0) - (b.t||0); });
-    if (historyCache.length > HISTORY_LIMIT * 4) historyCache = historyCache.slice(-HISTORY_LIMIT * 4);
-    saveHistory();
-    if (added > 0) {
-        var last = historyCache[historyCache.length - 1];
-        if (last && last.kind === 'msg') updateRoomLastMsg(roomCode, last.text, last.t);
-    }
-    return added;
+    throw new Error('Неверный пароль (ни один слот не подошёл)');
 }
 
-// ============================================================
-//  CLOUD (GitHub Gist + AES-GCM)
-// ============================================================
-function b64encode(bytes) {
-    var s = '';
-    for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
-    return btoa(s);
-}
-function b64decode(s) {
-    return Uint8Array.from(atob(s), function(c){ return c.charCodeAt(0); });
-}
-async function pbkdf2(password, saltB64) {
-    var salt = b64decode(saltB64);
-    var enc = new TextEncoder();
-    var base = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
-    return crypto.subtle.deriveKey(
-        { name:'PBKDF2', salt: salt, iterations: 100000, hash: 'SHA-256' },
-        base, { name:'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
-    );
-}
-async function aesEncrypt(key, plaintextStr) {
-    var iv = crypto.getRandomValues(new Uint8Array(12));
-    var enc = new TextEncoder().encode(plaintextStr);
-    var ct = await crypto.subtle.encrypt({ name:'AES-GCM', iv: iv }, key, enc);
-    return { iv: b64encode(iv), ct: b64encode(new Uint8Array(ct)) };
-}
-async function aesDecrypt(key, ivB64, ctB64) {
-    var iv = b64decode(ivB64);
-    var ct = b64decode(ctB64);
-    var pt = await crypto.subtle.decrypt({ name:'AES-GCM', iv: iv }, key, ct);
-    return new TextDecoder().decode(pt);
-}
-
-async function gistCreate(token, initialContent, description) {
-    var r = await fetch('https://api.github.com/gists', {
-        method: 'POST',
-        headers: {
-            'Authorization': 'token ' + token,
-            'Content-Type': 'application/json',
-            'Accept': 'application/vnd.github+json'
-        },
-        body: JSON.stringify({
-            description: description || 'Pulya room',
-            public: false,
-            files: { 'room.pulya': { content: initialContent } }
-        })
-    });
-    if (!r.ok) throw new Error('Gist: ' + r.status + ' ' + (await r.text()).slice(0, 100));
-    var data = await r.json();
-    return data.id;
-}
-async function gistRead(gistId, token, etag) {
-    var headers = { 'Authorization': 'token ' + token, 'Accept': 'application/vnd.github+json' };
-    if (etag) headers['If-None-Match'] = etag;
-    var r = await fetch('https://api.github.com/gists/' + gistId, { headers: headers });
-    if (r.status === 304) return { notModified: true };
-    if (!r.ok) throw new Error('Gist read: ' + r.status);
-    var data = await r.json();
-    var newEtag = r.headers.get('ETag');
-    var content = data.files && data.files['room.pulya'] && data.files['room.pulya'].content;
-    return { etag: newEtag, content: content };
-}
-async function gistWrite(gistId, token, content, etag) {
-    var headers = {
-        'Authorization': 'token ' + token,
-        'Content-Type': 'application/json',
-        'Accept': 'application/vnd.github+json'
+async function addNewVault() {
+    if (!roomCode) return showError('Нет комнаты');
+    var pw = prompt('Пароль для НОВОГО хранилища (минимум 6):');
+    if (!pw) return;
+    if (pw.length < 6) return showError('Минимум 6 символов');
+    if (currentVaultFile) {
+        for (var i = 0; i < currentVaultFile.slots.length; i++) {
+            var d = await tryDecryptSlot(currentVaultFile.slots[i], pw);
+            if (d !== null) return showError('Этот пароль уже используется');
+        }
+    }
+    var emptyPayload = {
+        author: { id: myId, name: getDisplayName(), avatar: getDisplayAvatar() },
+        messages: []
     };
-    if (etag) headers['If-Match'] = etag;
-    var r = await fetch('https://api.github.com/gists/' + gistId, {
-        method: 'PATCH',
-        headers: headers,
-        body: JSON.stringify({ files: { 'room.pulya': { content: content } } })
-    });
-    if (r.status === 412) return { conflict: true };
-    if (!r.ok) throw new Error('Gist write: ' + r.status);
-    return { etag: r.headers.get('ETag') };
-}
-
-async function buildEnvelope() {
-    var envelope = { v: 2, code: cloud.code, salt: cloud.salt, messages: [] };
-    for (var i = 0; i < historyCache.length; i++) {
-        var m = historyCache[i];
-        if (m.kind !== 'msg') continue;
-        var mid = stableMid(m);
-        var enc = cloud.decrypted[mid + '_enc'];
-        if (!enc) {
-            var plain = {
-                from: m.from || (m.isMe ? myId : 'unknown'),
-                fromName: m.name || '',
-                fromAvatar: m.avatar || '😀',
-                text: m.text,
-                ts: m.t
-            };
-            enc = await aesEncrypt(cloud.cryptoKey, JSON.stringify(plain));
-            cloud.decrypted[mid + '_enc'] = enc;
-            cloud.decrypted[mid] = plain;
-        }
-        envelope.messages.push({ mid: mid, iv: enc.iv, ct: enc.ct });
+    var newSlot = await encryptSlot(pw, JSON.stringify(emptyPayload));
+    if (!currentVaultFile) {
+        currentVaultFile = { v:2, app:'pulya-multivault', code:roomCode, exportedAt:Date.now(), slots:[] };
     }
-    return envelope;
-}
-async function decryptEnvelope(envelope) {
-    var out = [];
-    for (var i = 0; i < envelope.messages.length; i++) {
-        var m = envelope.messages[i];
-        var cached = cloud.decrypted[m.mid];
-        if (cached) { out.push({ mid: m.mid, plain: cached }); continue; }
-        try {
-            var str = await aesDecrypt(cloud.cryptoKey, m.iv, m.ct);
-            var plain = JSON.parse(str);
-            cloud.decrypted[m.mid] = plain;
-            out.push({ mid: m.mid, plain: plain });
-        } catch(err) { console.warn('decrypt failed', m.mid); }
-    }
-    return out;
-}
-function mergeDecryptedMessages(messages) {
-    var existing = {};
-    for (var i = 0; i < historyCache.length; i++) {
-        if (historyCache[i].kind === 'msg') existing[stableMid(historyCache[i])] = true;
-    }
-    var added = 0;
-    for (var j = 0; j < messages.length; j++) {
-        var msg = messages[j];
-        if (existing[msg.mid]) continue;
-        existing[msg.mid] = true;
-        var p = msg.plain;
-        historyCache.push({
-            kind: 'msg', mid: msg.mid,
-            from: p.from,
-            name: p.fromName || '?',
-            text: p.text,
-            isMe: p.from === myId,
-            t: p.ts || Date.now(),
-            avatar: p.fromAvatar || '😀'
-        });
-        added++;
-    }
-    if (added > 0) {
-        historyCache.sort(function(a,b){ return (a.t||0) - (b.t||0); });
-        if (historyCache.length > HISTORY_LIMIT * 4) historyCache = historyCache.slice(-HISTORY_LIMIT * 4);
-        saveHistory();
-    }
-    return added;
-}
-
-async function cloudPull() {
-    if (!cloud.enabled) return;
-    try {
-        var r = await gistRead(cloud.gistId, cloud.token, cloud.etag);
-        if (r.notModified) return;
-        cloud.etag = r.etag;
-        var envelope = JSON.parse(r.content);
-        var messages = await decryptEnvelope(envelope);
-        var added = mergeDecryptedMessages(messages);
-        if (added > 0) {
-            renderStoredHistory();
-            updateFileButton();
-            var last = historyCache[historyCache.length - 1];
-            if (last && last.kind === 'msg') updateRoomLastMsg(cloud.code, last.text, last.t);
-            playNotify();
-        }
-    } catch(err) { console.warn('cloud pull:', err.message); }
-}
-async function cloudPush() {
-    if (!cloud.enabled || cloud.pushLock) return;
-    cloud.pushLock = true;
-    try {
-        for (var attempt = 0; attempt < 3; attempt++) {
-            var r = await gistRead(cloud.gistId, cloud.token, null);
-            cloud.etag = r.etag;
-            var remoteEnv = JSON.parse(r.content);
-            await decryptEnvelope(remoteEnv);
-            mergeDecryptedMessages(await decryptEnvelope(remoteEnv));
-            var envelope = await buildEnvelope();
-            var w = await gistWrite(cloud.gistId, cloud.token, JSON.stringify(envelope), cloud.etag);
-            if (w.conflict) continue;
-            cloud.etag = w.etag;
-            return;
-        }
-        showError('Не удалось синхронизировать (конфликт)');
-    } catch(err) { showError('Облако: ' + err.message); }
-    finally { cloud.pushLock = false; }
-}
-function startCloudPolling() {
-    stopCloudPolling();
-    cloud.pollTimer = setInterval(function() {
-        if (!document.hidden && cloud.enabled) cloudPull();
-    }, 10000);
-    cloudPull();
-}
-function stopCloudPolling() {
-    if (cloud.pollTimer) { clearInterval(cloud.pollTimer); cloud.pollTimer = null; }
-}
-document.addEventListener('visibilitychange', function() {
-    if (cloud.enabled && !document.hidden) cloudPull();
-});
-
-function showCloudCreate() {
-    $('cloud-create-tab').style.display = 'block';
-    $('cloud-join-tab').style.display = 'none';
-    $('cloud-invite-tab').style.display = 'none';
-    $('cloud-token').value = '';
-    $('cloud-password').value = '';
-    $('cloud-create-status').textContent = '';
-    $('cloud-create-status').className = 'note';
-    $('cloud-modal').classList.add('visible');
-}
-function showCloudJoin() {
-    $('cloud-create-tab').style.display = 'none';
-    $('cloud-join-tab').style.display = 'block';
-    $('cloud-invite-tab').style.display = 'none';
-    $('cloud-invite-input').value = '';
-    $('cloud-join-status').textContent = '';
-    $('cloud-modal').classList.add('visible');
-}
-
-async function doCloudCreate() {
-    var token = ($('cloud-token').value || '').trim();
-    var password = ($('cloud-password').value || '').trim();
-    var status = $('cloud-create-status');
-    if (!token || (token.indexOf('ghp_') !== 0 && token.indexOf('github_pat_') !== 0)) {
-        status.textContent = '❌ Нужен GitHub токен (ghp_...)';
-        status.className = 'note err';
-        return;
-    }
-    if (password.length < 6) {
-        status.textContent = '❌ Пароль минимум 6 символов';
-        status.className = 'note err';
-        return;
-    }
-    status.textContent = '⏳ Создаю gist...';
-    status.className = 'note';
-    try {
-        var code = genRoomCode();
-        var saltBytes = crypto.getRandomValues(new Uint8Array(16));
-        var salt = b64encode(saltBytes);
-        var key = await pbkdf2(password, salt);
-        var emptyEnv = { v: 2, code: code, salt: salt, messages: [] };
-        var gistId = await gistCreate(token, JSON.stringify(emptyEnv), 'Pulya: ' + code);
-
-        cloud.enabled = true;
-        cloud.gistId = gistId;
-        cloud.token = token;
-        cloud.password = password;
-        cloud.code = code;
-        cloud.salt = salt;
-        cloud.cryptoKey = key;
-        cloud.etag = null;
-        cloud.decrypted = {};
-
-        var invite = { v: 2, type: 'gist', gistId: gistId, token: token, password: password, code: code };
-        var inviteStr = 'PULYA2:' + btoa(unescape(encodeURIComponent(JSON.stringify(invite))));
-        $('cloud-invite-output').value = inviteStr;
-        $('cloud-create-tab').style.display = 'none';
-        $('cloud-invite-tab').style.display = 'block';
-    } catch(err) {
-        status.textContent = '❌ ' + err.message;
-        status.className = 'note err';
-    }
-}
-
-async function doCloudJoin() {
-    var str = ($('cloud-invite-input').value || '').trim();
-    var status = $('cloud-join-status');
-    if (!str) return;
-    if (str.indexOf('PULYA2:') !== 0) {
-        status.textContent = '❌ Неверный формат (PULYA2:...)';
-        status.className = 'note err';
-        return;
-    }
-    status.textContent = '⏳ Подключаюсь...';
-    status.className = 'note';
-    try {
-        var invite = JSON.parse(decodeURIComponent(escape(atob(str.slice(7)))));
-        if (invite.type !== 'gist') throw new Error('Не тот тип');
-        cloud.code = invite.code;
-        cloud.gistId = invite.gistId;
-        cloud.token = invite.token;
-        cloud.password = invite.password;
-        cloud.etag = null;
-        cloud.decrypted = {};
-
-        var r = await gistRead(cloud.gistId, cloud.token, null);
-        var envelope = JSON.parse(r.content);
-        cloud.etag = r.etag;
-        cloud.salt = envelope.salt;
-        cloud.cryptoKey = await pbkdf2(cloud.password, cloud.salt);
-        var messages = await decryptEnvelope(envelope);
-        mergeDecryptedMessages(messages);
-
-        cloud.enabled = true;
-        closeModal('cloud-modal');
-        enterCloudRoomUI();
-    } catch(err) {
-        status.textContent = '❌ ' + err.message;
-        status.className = 'note err';
-    }
-}
-
-function enterCloudRoomUI() {
-    role = 'host';
-    roomCode = cloud.code;
-    addRoom(cloud.code, 'cloud');
-    $('header-code').textContent = cloud.code;
-    HISTORY_KEY = 'chat-history-' + cloud.code;
-    var loaded = loadHistory();
-    for (var i = 0; i < loaded.length; i++) {
-        var m = loaded[i];
-        var mid = stableMid(m);
-        if (!historyCache.find(function(x){ return x.kind === 'msg' && stableMid(x) === mid; })) {
-            historyCache.push(m);
-        }
-    }
-    historyCache.sort(function(a,b){ return (a.t||0) - (b.t||0); });
-
-    $('setup').style.display = 'none';
-    document.querySelector('h1').style.display = 'none';
-    $('main').classList.add('visible');
-    $('messages').innerHTML = '';
-    lastRenderedDay = null;
-    if (historyCache.length) renderStoredHistory();
-    else addSys('Облачная комната. Синхронизация каждые 10 секунд.');
-    renderParts();
-    setStatus('🟢 Облако: ' + cloud.code, 'online');
-    $('invite-header-btn').style.display = 'none';
-    $('file-btn').style.display = '';
-    startCloudPolling();
-    updateFileButton();
-}
-
-async function cloudSendMessage(text) {
-    if (!cloud.enabled) return;
-    var ts = Date.now();
-    var mid = genMsgId();
-    var plain = {
-        from: myId,
-        fromName: getDisplayName(),
-        fromAvatar: getDisplayAvatar(),
-        text: text,
-        ts: ts
-    };
-    var enc = await aesEncrypt(cloud.cryptoKey, JSON.stringify(plain));
-    cloud.decrypted[mid] = plain;
-    cloud.decrypted[mid + '_enc'] = enc;
-    historyCache.push({
-        kind: 'msg', mid: mid,
-        from: myId,
-        name: getDisplayName(),
-        text: text,
-        isMe: true,
-        t: ts,
-        avatar: getDisplayAvatar()
-    });
-    saveHistory();
-    addMsg(text, null, true, ts);
-    updateRoomLastMsg(cloud.code, text, ts);
-    updateFileButton();
-    await cloudPush();
+    currentVaultFile.slots.push(newSlot);
+    currentVaultFile.exportedAt = Date.now();
+    var json = JSON.stringify(currentVaultFile, null, 2);
+    var blob = new Blob([json], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'pulya-' + roomCode + '.json';
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+    showError('✅ Слот добавлен. Слотов в файле: ' + currentVaultFile.slots.length);
 }
 
 // ============================================================
@@ -1630,13 +1323,47 @@ function showCreateRoom() {
     $('messages').innerHTML = '';
     lastRenderedDay = null;
     lastExportCount = 0;
+    currentVaultFile = null;
     if (historyCache.length) renderStoredHistory();
-    else addSys('Комната создана. Нажмите «+ Пригласить».');
+    else addSys('P2P-комната создана. Нажмите «+ Пригласить».');
     renderParts();
     setStatus('🟢 Хост ' + roomCode, 'online');
     $('invite-header-btn').style.display = '';
     $('file-btn').style.display = '';
     updateFileButton();
+}
+function showFileRoom() {
+    if (!myName) return showError('Сначала создайте профиль');
+    role = 'file';
+    roomCode = genRoomCode();
+    addRoom(roomCode, 'file');
+    $('header-code').textContent = roomCode;
+    HISTORY_KEY = 'chat-history-' + roomCode;
+    historyCache = loadHistory();
+    $('setup').style.display = 'none';
+    document.querySelector('h1').style.display = 'none';
+    $('main').classList.add('visible');
+    $('messages').innerHTML = '';
+    lastRenderedDay = null;
+    lastExportCount = 0;
+    currentVaultFile = null;
+    if (historyCache.length) renderStoredHistory();
+    else addSys('📁 Файловое хранилище. Пишите — потом 📁 → 💾 Сохранить и задайте пароль.');
+    renderParts();
+    setStatus('📁 Хранилище: ' + roomCode, 'online');
+    $('invite-header-btn').style.display = 'none';
+    $('file-btn').style.display = '';
+    updateFileButton();
+}
+function openFileFromMenu() {
+    var inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = '.json,application/json';
+    inp.onchange = function(e) {
+        var f = e.target.files && e.target.files[0];
+        if (f) importRoomFile(f);
+    };
+    inp.click();
 }
 function showJoinRoom() {
     if (!myName) return showError('Сначала профиль');
@@ -1654,7 +1381,7 @@ function showJoinRoom() {
 //  P2P HOST
 // ============================================================
 async function openInviteModal() {
-    if (role !== 'host' || cloud.enabled) return showError('Только для P2P-хоста');
+    if (role !== 'host') return showError('Только для P2P-хоста');
     $('invite-p2p-modal').classList.add('visible');
     $('host-invite-text').value = 'Генерация...';
     $('host-answer-text').value = '';
@@ -1739,12 +1466,12 @@ function hostOnMessage(msg, fromSlot) {
             }
         }
     } else if (msg.type === 'dm') {
-        handleDmRelay(msg, fromSlot);
+        handleDmRelay(msg);
     } else if (msg.type === 'call-signal') {
-        handleCallSignal(msg, fromSlot);
+        handleCallSignal(msg);
     }
 }
-function handleDmRelay(msg, fromSlot) {
+function handleDmRelay(msg) {
     if (msg.to === myId) { handleDmIncoming(msg); return; }
     for (var id in hostSlots) {
         var s = hostSlots[id];
@@ -1755,7 +1482,7 @@ function handleDmRelay(msg, fromSlot) {
         }
     }
 }
-function handleCallSignal(msg, fromSlot) {
+function handleCallSignal(msg) {
     if (msg.to === myId) { handleCallMessage(msg); return; }
     for (var id in hostSlots) {
         var s = hostSlots[id];
@@ -1875,11 +1602,6 @@ function doSend() {
     inp.value = '';
     if (inp.blur) inp.blur();
 
-    if (cloud.enabled) {
-        cloudSendMessage(text);
-        return;
-    }
-
     var ts = Date.now();
     var mid = genMsgId();
     seenMsgIds[mid] = ts;
@@ -1889,6 +1611,10 @@ function doSend() {
     addToHistory({kind:'msg', name:getDisplayName(), text:text, isMe:true, t:ts, avatar:getDisplayAvatar()});
     updateRoomLastMsg(roomCode, text, ts);
     updateFileButton();
+
+    if (role === 'file') {
+        return;
+    }
 
     if (role === 'host') {
         var data = JSON.stringify(msg);
@@ -2106,7 +1832,7 @@ function toggleIncognito() {
     incognito = !incognito;
     try { localStorage.setItem('chat-incognito', incognito ? 'on' : 'off'); } catch(e){}
     updateSettingsUI(); renderParts();
-    if (role === 'host' && !cloud.enabled) hostBroadcastPresence();
+    if (role === 'host') hostBroadcastPresence();
     showError(incognito ? '🥷 Инкогнито вкл' : 'Инкогнито выкл');
 }
 function toggleIncognito2() {
@@ -2234,19 +1960,13 @@ function saveEditProfile() {
     myName = n; myAvatar = av ? av.dataset.avatar : myAvatar;
     try { dataStore().setItem('chat-profile', JSON.stringify({name:myName, avatar:myAvatar})); } catch(e){}
     closeModal('profile-modal'); renderParts();
-    if (role === 'host' && !cloud.enabled) hostBroadcastPresence();
+    if (role === 'host') hostBroadcastPresence();
 }
 
 // ============================================================
 //  LEAVE
 // ============================================================
 function leaveRoomCleanup() {
-    stopCloudPolling();
-    if (cloud.enabled) {
-        cloud.enabled = false; cloud.gistId = null; cloud.token = null;
-        cloud.password = null; cloud.cryptoKey = null; cloud.salt = null;
-        cloud.etag = null; cloud.decrypted = {};
-    }
     if (callActive) endCall();
     for (var id in hostSlots) { try { hostSlots[id].pc.close(); } catch(e){} }
     hostSlots = {}; hostPendingSlot = null;
@@ -2254,6 +1974,9 @@ function leaveRoomCleanup() {
     peers = {}; pendingMessages = [];
     role = null; roomCode = null; HISTORY_KEY = null;
     lastExportCount = 0;
+    currentVaultFile = null;
+    activeVaultPassword = null;
+    activeVaultIndex = -1;
     updateFileButton();
 }
 function leaveRoom() {
@@ -2489,7 +2212,7 @@ document.addEventListener('DOMContentLoaded', function() {
                   'call-modal','invite-modal','myid-modal','import-modal','export-modal',
                   'account-modal','logout-modal','settings-modal','blacklist-modal',
                   'user-action-modal','dm-list-modal','browser-modal','join-modal',
-                  'invite-p2p-modal','file-modal','cloud-modal'];
+                  'invite-p2p-modal','file-modal'];
     modals.forEach(function(id) {
         var m = $(id);
         if (m) m.addEventListener('click', function(e){ if (e.target === m) m.classList.remove('visible'); });
