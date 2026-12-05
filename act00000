@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>Пуля: Демон Ари</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+body {
+    background: #0a0f1e;
+    display: flex; justify-content: center; align-items: center;
+    min-height: 100vh; padding: 10px;
+    font-family: 'Segoe UI', Roboto, monospace;
+    touch-action: manipulation;
+}
+#game {
+    max-width: 800px; width: 100%;
+    background: #1a1f2e; border-radius: 24px;
+    box-shadow: 0 20px 40px rgba(0,0,0,.7);
+    overflow: hidden; padding: 20px; color: #f0f3f8;
+}
+#header {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 2px solid #ffaa44; padding-bottom: 12px;
+    margin-bottom: 14px; flex-wrap: wrap; gap: 8px;
+}
+#title { font-size: 20px; font-weight: bold; color: #ffaa44; }
+#header-buttons { display: flex; gap: 6px; }
+.hdr-btn {
+    background: #2a2f40; border: 1px solid #ffaa44;
+    border-radius: 20px; padding: 5px 12px;
+    color: #ffecb3; font-size: 12px; cursor: pointer;
+    font-family: inherit; font-weight: 600;
+}
+.hdr-btn:active { background: #3a4a5a; }
+#act-badge {
+    font-size: 12px; background: #2a2f40; padding: 4px 12px;
+    border-radius: 40px; color: #ffecb3; border: 1px solid #ffaa44;
+}
+#progress-bar {
+    width: 100%; height: 6px; background: #2a2f40;
+    border-radius: 4px; margin: 8px 0 16px;
+}
+#progress-fill {
+    height: 100%; background: linear-gradient(90deg, #ffaa44, #ff77aa);
+    border-radius: 4px; width: 0%; transition: width .3s ease;
+}
+#text-content {
+    font-size: 18px; line-height: 1.5; min-height: 140px;
+    background: rgba(0,0,0,.3); padding: 18px 20px;
+    border-radius: 16px; border-left: 4px solid #ffaa44;
+    margin-bottom: 16px; white-space: pre-wrap; word-break: break-word;
+}
+#choices-panel { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.choice-btn {
+    background: linear-gradient(135deg, #1e2a3a, #0f1722);
+    border: 2px solid #ffaa44; border-radius: 60px;
+    padding: 12px 18px; font-size: 15px; font-weight: 600;
+    color: #ffefcf; cursor: pointer; transition: .2s;
+    display: flex; align-items: center; gap: 12px;
+    text-align: left; touch-action: manipulation;
+}
+.choice-btn:active { background: #2f4b5c; transform: scale(.98); }
+.choice-prefix {
+    background: #ffaa44; color: #1a1e2a; border-radius: 40px;
+    width: 32px; height: 32px; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: bold;
+}
+.choice-text { flex: 1; }
+#next-btn {
+    display: none; background: #2a2f40; border: 2px solid #ffaa44;
+    border-radius: 40px; padding: 12px 20px; color: #ffecb3;
+    font-size: 16px; font-weight: 600; cursor: pointer;
+    width: 100%; margin-bottom: 14px;
+}
+#next-btn:active { background: #3a4a5a; }
+#end-panel { display: none; text-align: center; padding: 18px; }
+#end-panel h2 { color: #ffaa44; margin-bottom: 12px; font-size: 20px; }
+#end-panel p { margin-bottom: 12px; line-height: 1.4; }
+#end-panel button {
+    background: linear-gradient(135deg, #ffaa44, #ff8844);
+    border: none; border-radius: 40px; padding: 14px 26px;
+    color: #1a1e2a; font-size: 16px; font-weight: bold;
+    cursor: pointer; margin-top: 8px;
+}
+#end-panel button:active { opacity: .85; }
+#load-panel { display: none; text-align: center; padding: 20px; }
+#load-panel h2 { color: #ffaa44; margin-bottom: 10px; font-size: 19px; }
+#load-panel p { margin-bottom: 14px; font-size: 14px; color: #bbccdd; }
+#load-panel button {
+    background: linear-gradient(135deg, #ffaa44, #ff8844);
+    border: none; border-radius: 40px; padding: 12px 22px;
+    color: #1a1e2a; font-size: 15px; font-weight: bold;
+    cursor: pointer; margin: 4px;
+}
+#load-panel button#new-game {
+    background: #2a2f40; color: #ffecb3; border: 1px solid #ffaa44;
+}
+#stats {
+    display: flex; gap: 14px; flex-wrap: wrap;
+    padding-top: 12px; border-top: 1px solid #2a2f40;
+    font-size: 13px; color: #bbccdd; justify-content: center;
+}
+.stat-item { display: flex; align-items: center; gap: 6px; }
+.stat-value { font-weight: bold; color: #ffaa44; min-width: 26px; }
+#toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #ffaa44; color: #1a1e2a; padding: 10px 20px;
+    border-radius: 30px; font-weight: bold; font-size: 14px;
+    opacity: 0; transition: opacity .3s; pointer-events: none;
+    z-index: 100; box-shadow: 0 5px 20px rgba(0,0,0,.4);
+}
+#toast.show { opacity: 1; }
+@media (max-width: 480px) {
+    #game { padding: 14px; }
+    #text-content { font-size: 16px; padding: 14px; }
+    .choice-btn { padding: 10px 14px; font-size: 14px; }
+    .choice-prefix { width: 28px; height: 28px; font-size: 16px; }
+    #title { font-size: 17px; }
+    .hdr-btn { font-size: 11px; padding: 4px 10px; }
+}
+</style>
+</head>
+<body>
+<div id="game">
+    <div id="header">
+        <div id="title">🔥 Пуля: Демон Ари</div>
+        <div id="header-buttons">
+            <button class="hdr-btn" id="save-btn">💾 Сохранить</button>
+            <button class="hdr-btn" id="reset-btn">🔄 Заново</button>
+        </div>
+        <div id="act-badge">Акт 28 — Демон Ари</div>
+    </div>
+    <div id="progress-bar"><div id="progress-fill"></div></div>
+    <div id="text-content">Загрузка...</div>
+    <div id="choices-panel"></div>
+    <button id="next-btn">Далее ▶</button>
+    <div id="load-panel">
+        <h2>Найдено сохранение</h2>
+        <p id="load-info">Продолжить с места, где вы остановились?</p>
+        <button id="continue-save">Продолжить ▶</button>
+        <button id="new-game">Начать заново</button>
+    </div>
+    <div id="end-panel">
+        <h2 id="end-title">Конец акта</h2>
+        <p id="end-text"></p>
+        <button id="continue-btn">Играть заново ▶</button>
+    </div>
+    <div id="stats">
+        <div class="stat-item">✨ Надежда: <span class="stat-value" id="stat-hope">50</span></div>
+    </div>
+</div>
+<div id="toast"></div>
+
+<script>
+// ============================================================
+// АКТ 28: ДЕМОН АРИ — все данные внутри одного файла
+// ============================================================
+const SAVE_KEY = 'pulya_demon_ari_save_v1';
+const state = {};
+window.GAME_FLAGS = { hope: 50, will: 50, legacy: 50 };
+
+const ACT = {
+    id: 28,
+    title: "Демон Ари",
+    scenes: {
+
+        // ========== ГЛАВА 1: вступление ==========
+        "part1": {
+            text: "Ари — древнее зло, которое правит адом, захотел верховную власть и для этого захватил разум Миража, и он напал на Приветик\n\nЧто делать?",
+            choices: [
+                {
+                    text: "Противостоять его силе",
+                    next: () => {
+                        window.GAME_FLAGS.hope = Math.max(0, window.GAME_FLAGS.hope - 5);
+                        return "part1_A";
+                    }
+                },
+                {
+                    text: "Улететь из Приветика.",
+                    next: () => {
+                        window.GAME_FLAGS.hope = Math.min(100, window.GAME_FLAGS.hope + 5);
+                        return "part1_B";
+                    }
+                }
+            ]
+        },
+        "part1_A": {
+            text: "Ари чуть не уничтожил вас, силы слишком неравны. Надежда -5.",
+            next: "part2"
+        },
+        "part1_B": {
+            text: "Вы уцелели, надежда ещё есть, хоть и слепая... Надежда +5",
+            next: "part2"
+        },
+
+        // ========== ГЛАВА 2: ПОЧТИ ПОРАЖЕНИЕ ==========
+        "part2": {
+            text: "И вот вы на Пуле, вместе с Кириллом, Макаром, Ростиком, Надей, Тёмой, Артёмом и Святославом, Виолончель занимается своими делами, а в Миража вселился Ари. Но когда Пуля летела, Ари стукнул по ней и полетела койка на Святослава, он схватил её и она его спасла.\n\nЧто делать дальше?",
+            choices: [
+                {
+                    text: "Так и стоять с койкой.",
+                    next: () => {
+                        window.GAME_FLAGS.hope = Math.min(100, window.GAME_FLAGS.hope + 5);
+                        return "part2_A";
+                    }
+                },
+                {
+                    text: "Искать выживших.",
+                    next: () => {
+                        window.GAME_FLAGS.hope = Math.min(100, window.GAME_FLAGS.hope + 25);
+                        return "part2_B";
+                    }
+                }
+            ]
+        },
+        "part2_A": {
+            text: "Святослава находит Кирилл с трещиной во лбу, которая тут же затянулась. Надежда +5.",
+            next: "part3"
+        },
+        "part2_B": {
+            text: "Святослав находит только Кирилла с трещиной во лбу, которая тут же затянулась. Надежда +25.",
+            next: "part3"
+        },
+
+        // ========== ГЛАВА 3: СХВАТКА ==========
+        "part3": {
+            text: 'Святослав спросил, почему у Кирилла мгновенно зажила рана, на что он ответил, что он экспериментировал лекарство бессмертия. "Эх," — вздохнул Кирилл, — "надо было тебя раньше посвятить в Большой заговор, но ничего не поделать: изменить память те" — не договорил Кирилл, потому что Святослав упал без чувств.\n\nЧто делать?',
+            choices: [
+                {
+                    text: "Отомстить Ари.",
+                    next: () => {
+                        window.GAME_FLAGS.hope = Math.min(100, window.GAME_FLAGS.hope + 40);
+                        return "part3_A";
+                    }
+                },
+                {
+                    text: "Проверить, жив ли он.",
+                    next: () => {
+                        window.GAME_FLAGS.hope = Math.max(0, window.GAME_FLAGS.hope - 15);
+                        return "part3_B";
+                    }
+                }
+            ]
+        },
+        "part3_A": {
+            text: "Кирилл начинает атаковать, но так как Ари в теле Миража и с его способностями, он может даже уничтожить бессмертного, но его надежда будет жить. Надежда +40.",
+            next: "part4"
+        },
+        "part3_B": {
+            text: "Кирилл понимает, что Святослава уничтожил Ари, но и Кирилл упал без чувств. Надежда -15",
+            next: "part4"
+        },
+
+        // ========== ГЛАВА 4: ПРИХОД ВИОЛОНЧЕЛИ ==========
+        "part4": {
+            text: "Виолончель пришла, воскресила Кирилла и Святослава и исчезла.\n\nЧто делать Кириллу и Святославу?",
+            choices: [
+                {
+                    text: "Святославу и Кириллу притвориться мёртвыми.",
+                    next: () => {
+                        window.GAME_FLAGS.hope = Math.min(100, window.GAME_FLAGS.hope + 30);
+                        return "part4_A";
+                    }
+                },
+                {
+                    text: "Сражаться до конца.",
+                    next: () => {
+                        window.GAME_FLAGS.hope = 100;
+                        return "final_end_A";
+                    }
+                }
+            ]
+        },
+        "part4_A": {
+            text: "Ловушка сработала!!!",
+            next: "part5"
+        },
+
+        // ========== ГЛАВА 5: ПРЕДПОСЛЕДНЯЯ ==========
+        "part5": {
+            text: "Ари шёл рядом с ними, Кирилл его стукнул, он убежал и своей силой удерживал Святослава и Кирилла\n\nЧто решить?",
+            choices: [
+                {
+                    text: "Позвать Виолончель.",
+                    next: () => {
+                        window.GAME_FLAGS.hope = Math.min(100, window.GAME_FLAGS.hope + 15);
+                        return "part5_A";
+                    }
+                },
+                {
+                    text: "Лежать",
+                    next: () => {
+                        window.GAME_FLAGS.hope = Math.min(100, window.GAME_FLAGS.hope + 5);
+                        return "part5_B";
+                    }
+                }
+            ]
+        },
+        "part5_A": {
+            text: "Виолончель приходит очень быстро и Святослав был поражён и упал в обморок. Надежда +15.",
+            next: "part6"
+        },
+        "part5_B": {
+            text: "Виолончель приходит поздно, Святослав был поражён и упал в обморок. Надежда +5.",
+            next: "part6"
+        },
+
+        // ========== ГЛАВА 6: ВЕЧНОЕ ЧУДО ==========
+        "part6": {
+            text: "Виолончель аккуратно забрала звёзды над головой у Святослава, кинула Миражу и из него выскочил Ари, который больше не думал об этих безумных идеях.",
+            choices: [
+                {
+                    text: "Дальше",
+                    next: "final_end"
+                }
+            ]
+        },
+
+        // ========== ФИНАЛЫ ==========
+        "final_end": {
+            text: "🌟 Конец акта. Демон Ари повержен. 🌟",
+            final: true,
+            endTitle: "🌟 Продолжение следует 🌟",
+            endText: "Далее в полной саге: «Последний аккорд». Обновите страницу, чтобы пройти «Демона Ари» заново."
+        },
+        "final_end_A": {
+            text: ":( Конец. Жаль, но вы проиграли :(",
+            final: true,
+            endTitle: "💀 Поражение 💀",
+            endText: "Но не отчаивайтесь — обновите страницу и попробуйте ещё раз."
+        }
+    }
+};
+
+let currentSceneId = null;
+
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+function updateStatsUI() {
+    document.getElementById('stat-hope').textContent = window.GAME_FLAGS.hope;
+}
+
+function clampHope() {
+    window.GAME_FLAGS.hope = Math.max(0, Math.min(100, window.GAME_FLAGS.hope));
+}
+
+function showScene(sceneId) {
+    const scene = ACT.scenes[sceneId];
+    if (!scene) {
+        console.error('Сцена не найдена:', sceneId);
+        return;
+    }
+    currentSceneId = sceneId;
+
+    const total = Object.keys(ACT.scenes).length;
+    const idx = Object.keys(ACT.scenes).indexOf(sceneId);
+    document.getElementById('progress-fill').style.width =
+        Math.max(0, Math.min(100, ((idx + 1) / total) * 100)) + '%';
+
+    document.getElementById('text-content').textContent = scene.text;
+
+    const panel = document.getElementById('choices-panel');
+    panel.innerHTML = '';
+    document.getElementById('next-btn').style.display = 'none';
+    document.getElementById('end-panel').style.display = 'none';
+    document.getElementById('load-panel').style.display = 'none';
+
+    if (scene.final) {
+        showEndPanel(scene.endTitle || 'Конец акта', scene.endText || '');
+        return;
+    }
+
+    if (scene.choices && scene.choices.length > 0) {
+        scene.choices.forEach((ch, i) => {
+            const btn = document.createElement('div');
+            btn.className = 'choice-btn';
+            btn.innerHTML =
+                '<span class="choice-prefix">' + String.fromCharCode(65 + i) + '</span>' +
+                '<span class="choice-text">' + ch.text + '</span>';
+            btn.addEventListener('click', () => onChoice(ch));
+            panel.appendChild(btn);
+        });
+        return;
+    }
+
+    const nextBtn = document.getElementById('next-btn');
+    nextBtn.style.display = 'block';
+    nextBtn.onclick = () => goNext(scene.next);
+}
+
+function onChoice(choice) {
+    if (typeof choice.next === 'function') {
+        currentSceneId = choice.next();
+    } else {
+        currentSceneId = choice.next;
+    }
+    clampHope();
+    updateStatsUI();
+
+    if (choice.result) {
+        document.getElementById('text-content').textContent = choice.result;
+        document.getElementById('choices-panel').innerHTML = '';
+        const nextBtn = document.getElementById('next-btn');
+        nextBtn.style.display = 'block';
+        nextBtn.onclick = () => goNext(currentSceneId);
+    } else {
+        goNext(currentSceneId);
+    }
+}
+
+function goNext(next) {
+    if (!next) {
+        showEndPanel('Конец акта', 'Продолжение следует...');
+        return;
+    }
+    showScene(next);
+}
+
+function showEndPanel(title, text) {
+    document.getElementById('choices-panel').innerHTML = '';
+    document.getElementById('next-btn').style.display = 'none';
+    document.getElementById('end-panel').style.display = 'block';
+    document.getElementById('end-title').textContent = title;
+    document.getElementById('end-text').textContent = text;
+    document.getElementById('continue-btn').onclick = () => {
+        localStorage.removeItem(SAVE_KEY);
+        window.GAME_FLAGS.hope = 50;
+        updateStatsUI();
+        showScene('part1');
+    };
+}
+
+function saveGame() {
+    const save = {
+        version: 1,
+        sceneId: currentSceneId,
+        hope: window.GAME_FLAGS.hope,
+        timestamp: Date.now()
+    };
+    try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+        showToast('💾 Прогресс сохранён');
+    } catch (e) {
+        showToast('Ошибка: ' + e.message);
+    }
+}
+
+function readSave() {
+    try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return null;
+        const save = JSON.parse(raw);
+        if (save.version !== 1) return null;
+        if (typeof save.sceneId !== 'string') return null;
+        return save;
+    } catch (e) {
+        return null;
+    }
+}
+
+function restoreSave(save) {
+    window.GAME_FLAGS.hope = typeof save.hope === 'number' ? save.hope : 50;
+    clampHope();
+    updateStatsUI();
+    const sceneId = ACT.scenes[save.sceneId] ? save.sceneId : 'part1';
+    currentSceneId = sceneId;
+    showToast('▶ Продолжаем с сохранения');
+    showScene(sceneId);
+}
+
+function startGame() {
+    const save = readSave();
+    if (save) {
+        document.getElementById('load-panel').style.display = 'block';
+        document.getElementById('text-content').textContent =
+            'Обнаружено сохранение от ' + new Date(save.timestamp).toLocaleString('ru-RU');
+        document.getElementById('load-info').textContent =
+            'Сцена: ' + save.sceneId + ' · Надежда ' + save.hope;
+        document.getElementById('continue-save').onclick = () => restoreSave(save);
+        document.getElementById('new-game').onclick = () => {
+            localStorage.removeItem(SAVE_KEY);
+            showScene('part1');
+        };
+    } else {
+        showScene('part1');
+    }
+}
+
+document.getElementById('save-btn').addEventListener('click', saveGame);
+document.getElementById('reset-btn').addEventListener('click', () => {
+    if (confirm('Удалить сохранение и начать заново?')) {
+        localStorage.removeItem(SAVE_KEY);
+        showToast('Сохранение удалено');
+        setTimeout(() => location.reload(), 400);
+    }
+});
+
+updateStatsUI();
+showScene('part1');
+</script>
+</body>
+</html>
